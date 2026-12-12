@@ -46,7 +46,7 @@ Your documents are the Markdown files in `content/` (front matter: `title`, `sec
 ## Security notes
 
 - The page is locked behind `SITE_PASSWORD` (HttpOnly cookie). Sessions are created server-side, so your Fish API key never reaches the browser.
-- Your relay requires `X-Tool-Token` on every tool call. The phone agent's "ask Hermes" tool only answers numbers in the plugin's `allowed_callers` setting.
+- Your relay requires the tool token on every tool call, sent as a Bearer header (Fish stores it write-only). The phone agent's "ask Hermes" tool only answers numbers in the plugin's `allowed_callers` setting.
 - Hermes has real tools. Point the tools at a calendar meant for demos when you film, and keep the allowlist on.
 
 MIT license.

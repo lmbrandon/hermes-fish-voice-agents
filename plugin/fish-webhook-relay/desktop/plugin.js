@@ -172,7 +172,7 @@ function ToolsStep({ data }) {
     children: [
       jsx('div', {
         className: text.muted,
-        children: 'Add these as webhook tools on your Fish agent (or run the setup script in the web demo). Method POST, execution mode Background, header X-Tool-Token = your tool token, plus X-Tunnel-Skip-AntiPhishing-Page: true.'
+        children: 'Add these as webhook tools on your Fish agent (or run the setup script in the web demo). Method POST, execution mode Background, an Authorization header of type Bearer with your tool token (Fish keeps Bearer values hidden), plus the custom header X-Tunnel-Skip-AntiPhishing-Page: true.'
       }),
       ...data.tools.map(t =>
         jsxs('div', {

@@ -20,8 +20,10 @@ async function api(method, path, body) {
 }
 const items = d => d.items || d.data || d.tools || d.agents || (Array.isArray(d) ? d : []);
 
+// The tool token goes in a Bearer header: Fish stores Bearer/Basic values write-only (never returned by the
+// API or shown in the console), unlike custom headers.
 const headers = [
-  { name: "X-Tool-Token", value: FISH_TOOL_TOKEN, kind: "custom" },
+  { name: "Authorization", value: `Bearer ${FISH_TOOL_TOKEN}`, kind: "authorization_bearer" },
   { name: "X-Tunnel-Skip-AntiPhishing-Page", value: "true", kind: "custom" },
 ];
 const webhook = (name, description, path, properties, required, body, timeout = 240) => ({

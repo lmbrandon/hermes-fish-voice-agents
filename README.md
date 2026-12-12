@@ -51,7 +51,7 @@ You need a running Hermes (gateway) and a [Fish Audio account](https://fish.audi
 
 ## Security
 
-- Every tool request needs your tool token (`X-Tool-Token`). Without it the relay answers 401.
+- Every tool request needs your tool token, sent by Fish as a Bearer header (`Authorization: Bearer ...`). Fish stores Bearer values write-only, so they never show up in the console or API. Without it the relay answers 401.
 - On phone calls, "ask Hermes" only works for numbers you allowlist. Hermes has real tools, so keep the allowlist on.
 - Your Fish API key stays on your server (the web demo creates sessions server-side).
 - Point the calendar tools at a demo calendar when you record.

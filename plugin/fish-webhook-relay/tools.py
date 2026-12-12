@@ -14,7 +14,8 @@ Use the Fish tool's **background** execution mode (timeout up to 300 s): the age
 Hermes works and speaks the answer at the next natural pause.
 
 Security: anyone who can reach the tunnel URL and dial the phone number could drive the agent, and Hermes
-has real tools. So every request needs the static header ``X-Tool-Token: <FISH_TOOL_TOKEN>`` (set on the
+has real tools. So every request needs ``Authorization: Bearer <FISH_TOOL_TOKEN>`` (a Fish "Bearer" header, which
+Fish stores write-only; the older ``X-Tool-Token: <token>`` header is still accepted) (set on the
 Fish tool, never spoken), and ``/tools/ask`` additionally only serves caller numbers listed in the
 ``allowed_callers`` setting when it is set. ``/tools/calendar`` only builds one fixed instruction from typed
 fields, so it can safely be offered to any caller.

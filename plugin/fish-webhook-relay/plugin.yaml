@@ -21,7 +21,7 @@ config_schema:
     type: secret
     env: FISH_TOOL_TOKEN
     label: "Tool token"
-    description: "Fish tools must send this in the X-Tool-Token header. Any long random value."
+    description: "Fish tools send it as an Authorization header of type Bearer (Fish keeps it hidden). Any long random value."
   fish_api_key:
     type: secret
     env: FISH_API_KEY
