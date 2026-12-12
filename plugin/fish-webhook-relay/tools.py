@@ -56,7 +56,34 @@ DEFAULTS: dict[str, Any] = {
 _last_tool: dict[str, Any] = {}
 
 
+_VIEWS: dict[str, Any] = {"at": 0.0, "views": []}
+
+
+def _profile_views() -> list:
+    """Multiplexed gateway only: every profile that has the plugin on, non-default profiles first.
+
+    One gateway serves all profiles there, but you edit the settings from whichever profile you use, so
+    a value set in any profile counts: the first profile (alphabetical, default last) that sets it wins.
+    Re-read at most every 5 s.
+    """
+    try:
+        from . import relay
+        if not relay._MULTIPLEX:
+            return []
+        if time.time() - _VIEWS["at"] > 5:
+            from . import profiles_sync as ps
+            views = ps.served_profiles()
+            _VIEWS.update(at=time.time(), views=sorted(views, key=lambda v: (v.name == "default", v.name)))
+        return _VIEWS["views"]
+    except Exception:
+        return []
+
+
 def setting(key: str) -> Any:
+    for view in _profile_views():
+        value = view.settings.get(key)
+        if value not in (None, ""):
+            return value
     try:
         from . import managed_route as mr
         value = mr.setting(key)
@@ -66,12 +93,31 @@ def setting(key: str) -> Any:
 
 
 def _secret(name: str) -> str:
+    for view in _profile_views():
+        if view.secret(name):
+            return view.secret(name)
     try:
         from hermes_cli.config import get_env_value_prefer_dotenv
         value = get_env_value_prefer_dotenv(name)
     except Exception:
         value = None
     return str(value or os.environ.get(name) or "").strip()
+
+
+def _profile_env(profile: str, name: str) -> str:
+    """A named profile's own .env value (the API server keys each profile separately)."""
+    try:
+        from dotenv import dotenv_values
+        from hermes_constants import get_default_hermes_root
+        from pathlib import Path
+        return str(dotenv_values(Path(get_default_hermes_root()) / "profiles" / profile / ".env").get(name) or "").strip()
+    except Exception:
+        return ""
+
+
+def _target_profile() -> str:
+    profile = str(setting("hermes_profile") or "").strip()
+    return "" if profile in ("", "default") else profile
 
 
 def _today() -> str:
@@ -104,8 +150,8 @@ def _api_base() -> str:
         if host in ("0.0.0.0", "::"):
             host = "127.0.0.1"
         url = f"http://{host}:{os.environ.get('API_SERVER_PORT') or 8642}"
-    profile = str(setting("hermes_profile") or "").strip()
-    return f"{url}/p/{profile}" if profile and profile != "default" else url
+    profile = _target_profile()
+    return f"{url}/p/{profile}" if profile else url
 
 
 def _record(kind: str, status: int, detail: str) -> None:
@@ -121,9 +167,12 @@ async def ask_hermes(system: str, user: str, session_key: str = "", timeout: flo
                      raw: bool = False) -> tuple[int, str]:
     """Run one Hermes turn through the API server; returns (http status, reply text or error)."""
     from aiohttp import ClientSession, ClientTimeout
-    key = _secret("API_SERVER_KEY")
+    profile = _target_profile()
+    # The default profile uses the gateway's key; a named profile has its own API_SERVER_KEY in its .env.
+    key = _profile_env(profile, "API_SERVER_KEY") if profile else (os.environ.get("API_SERVER_KEY") or _secret("API_SERVER_KEY"))
     if not key:
-        return 503, "Hermes' API server isn't set up (API_SERVER_KEY is missing)."
+        return 503, (f"Profile '{profile}' has no API_SERVER_KEY yet; pick it again on the plugin page." if profile
+                     else "Hermes' API server isn't set up (API_SERVER_KEY is missing).")
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     if session_key:
         headers["X-Hermes-Session-Key"] = f"fish-call-{session_key}"[:128]

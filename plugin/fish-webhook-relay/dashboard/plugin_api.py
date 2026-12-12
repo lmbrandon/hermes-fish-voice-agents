@@ -3,6 +3,8 @@
 GET  /status   everything the page shows: gateway/relay/tunnel state, the tool URLs for Fish, setup checks
 POST /secret   {"value": "..."} saves the after-call signing secret; {} generates one and returns it once
 POST /tunnel   {"enabled": true|false} switches the dev tunnel (the running gateway applies it within ~3 s)
+GET  /profiles  the Hermes profiles on this machine, for the "profile that answers" picker
+POST /profile  {"name": "..."} picks the profile that answers the tools (gives it an API server key if it has none)
 
 Requests pass through the dashboard's sign-in and per-profile scoping like every plugin API.
 """
@@ -164,3 +166,44 @@ async def set_tunnel(body: dict = Body(...)) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="enabled must be true or false")
     save_plugin_setting(PLUGIN_ID, ("tunnel_enabled",), enabled)
     return {"enabled": enabled}
+
+
+def _profiles() -> list[str]:
+    from hermes_constants import get_default_hermes_root
+    root = Path(get_default_hermes_root()) / "profiles"
+    names = sorted(p.name for p in root.iterdir() if p.is_dir() and (p / "config.yaml").exists()) if root.is_dir() else []
+    return ["default", *names]
+
+
+@router.get("/profiles")
+async def profiles() -> dict[str, Any]:
+    current = str(_settings().get("hermes_profile") or "").strip() or "default"
+    return {"profiles": _profiles(), "current": current}
+
+
+@router.post("/profile")
+async def set_profile(body: dict = Body(...)) -> dict[str, Any]:
+    import os
+    from hermes_cli.plugins_state import save_plugin_setting
+    from hermes_constants import get_default_hermes_root
+    name = str((body or {}).get("name") or "").strip()
+    if name not in _profiles():
+        raise HTTPException(status_code=400, detail="Unknown profile")
+    created_key = False
+    if name != "default":
+        # The API server checks a named profile's own API_SERVER_KEY (in that profile's .env).
+        env = Path(get_default_hermes_root()) / "profiles" / name / ".env"
+        try:
+            from dotenv import dotenv_values
+            has_key = bool(str(dotenv_values(env).get("API_SERVER_KEY") or "").strip())
+        except Exception:
+            has_key = False
+        if not has_key:
+            text = env.read_text(encoding="utf-8") if env.exists() else ""
+            if text and not text.endswith("\n"):
+                text += "\n"
+            env.write_text(text + f"API_SERVER_KEY={secrets.token_hex(32)}\n", encoding="utf-8")
+            os.chmod(env, 0o600)
+            created_key = True
+    save_plugin_setting(PLUGIN_ID, ("hermes_profile",), "" if name == "default" else name)
+    return {"profile": name, "created_api_key": created_key}

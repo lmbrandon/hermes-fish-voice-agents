@@ -55,7 +55,7 @@ async def main():
 
     fields = plugin_settings_fields("fish-webhook-relay", PLUGIN)
     kinds = {f["key"]: f["type"] for f in fields}
-    check("UI renders 15 fields", len(fields) == 15, json.dumps(kinds))
+    check("UI renders 14 fields", len(fields) == 14, json.dumps(kinds))
     check("secret field stored in .env as FISH_WEBHOOK_SECRET",
           any(f["type"] == "secret" and f.get("env") == "FISH_WEBHOOK_SECRET" and not f["has_value"] for f in fields))
     check("deliver_to is a dropdown", kinds.get("deliver_to") == "enum")

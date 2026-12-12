@@ -47,11 +47,6 @@ config_schema:
     default: "UTC"
     label: "Your time zone"
     description: "IANA name. Used for 'today' and relative dates like 'next Tuesday'."
-  hermes_profile:
-    type: str
-    default: ""
-    label: "Hermes profile that answers"
-    description: "Blank = default profile."
   # --- Optional: after-call recap -----------------------------------------------------------
   signing_secret:
     type: secret

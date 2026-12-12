@@ -166,7 +166,41 @@ function TunnelStep({ ctx, data, refresh }) {
   })
 }
 
-function ToolsStep({ data }) {
+const PROFILES_KEY = ['fish-webhook-relay', 'profiles']
+
+function ProfilePicker({ ctx }) {
+  const qc = useQueryClient()
+  const { data } = useQuery({ queryKey: PROFILES_KEY, queryFn: () => ctx.rest('/profiles') })
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState('')
+  if (!data) return null
+  const pick = async name => {
+    setBusy(true)
+    setNote('')
+    try {
+      const res = await ctx.rest('/profile', { method: 'POST', body: { name } })
+      setNote(res.created_api_key ? `Gave "${name}" its own API server key.` : 'Saved.')
+      qc.invalidateQueries({ queryKey: PROFILES_KEY })
+    } catch (e) {
+      setNote(String(e?.message || e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return jsx(ListRow, {
+    title: 'Hermes profile that answers',
+    description: note || 'Which of your Hermes profiles (its memory, skills and tools) answers the voice agent.',
+    action: jsx('select', {
+      className: 'h-7 rounded-[3px] border border-(--ui-border-primary) bg-(--ui-bg-quaternary) px-2 text-xs text-(--ui-text-primary)',
+      disabled: busy,
+      value: data.current,
+      onChange: e => pick(e.currentTarget.value),
+      children: data.profiles.map(p => jsx('option', { value: p, children: p }, p))
+    })
+  })
+}
+
+function ToolsStep({ ctx, data }) {
   return jsxs('div', {
     className: 'grid gap-2',
     children: [
@@ -186,7 +220,8 @@ function ToolsStep({ data }) {
       jsx('div', {
         className: text.faint,
         children: `Calendar used: "${data.calendar_name}". Ask Hermes on phone calls: ${data.allowed_callers ? `only ${data.allowed_callers}` : 'any caller (set an allowlist under Agent settings)'}.`
-      })
+      }),
+      jsx(ProfilePicker, { ctx })
     ]
   })
 }
@@ -277,7 +312,7 @@ function Page({ ctx }) {
       jsx(Heading, { children: '1. Tunnel' }),
       jsx(TunnelStep, { ctx, data, refresh }),
       jsx(Heading, { children: '2. Tools for your Fish agent' }),
-      jsx(ToolsStep, { data }),
+      jsx(ToolsStep, { ctx, data }),
       jsx(Heading, { children: '3. Test it' }),
       jsx('div', { className: text.muted, children: 'Call your agent and ask it something only Hermes knows, or ask about your calendar.' }),
       jsx('div', { className: text.muted, children: lastTool ? `Last tool call: ${lastTool}` : 'No tool call yet.' }),
