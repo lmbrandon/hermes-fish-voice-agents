@@ -1,0 +1,9 @@
+{
+  "name": "fish-webhook-relay",
+  "label": "Fish Audio relay",
+  "description": "Backend for the Fish Audio relay settings page (status, signing secret, tunnel switch).",
+  "version": "0.3.0",
+  "tab": {"hidden": true},
+  "entry": "dist/index.js",
+  "api": "plugin_api.py"
+}

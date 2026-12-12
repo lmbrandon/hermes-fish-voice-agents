@@ -1,0 +1,16 @@
+{
+  "name": "hermes-voice-os",
+  "version": "0.1.0",
+  "description": "Voice-first 'AI operating system' demo: a Fish Audio agent drives the page and asks Hermes Agent for real work.",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel deploy --prod",
+    "setup:agent": "node scripts/setup-fish-agent.mjs"
+  },
+  "type": "module",
+  "devDependencies": {
+    "vercel": "^69.1.0"
+  },
+  "private": true,
+  "license": "MIT"
+}

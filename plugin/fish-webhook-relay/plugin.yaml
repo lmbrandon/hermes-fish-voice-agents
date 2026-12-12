@@ -1,0 +1,86 @@
+name: fish-webhook-relay
+version: 0.6.0
+description: "Gives Fish Audio voice agents a line to Hermes: mid-call tools to ask Hermes anything, read your calendar and book events, over a persistent Microsoft Dev Tunnel. Optional after-call recaps."
+author: "Brandon Melville"
+provides_tools: []
+provides_hooks: []
+config_schema:
+  # --- Tunnel -------------------------------------------------------------------------------
+  tunnel_enabled:
+    type: bool
+    default: false
+    label: "Public tunnel"
+    description: "On: Hermes hosts a persistent Microsoft Dev Tunnel to the relay so Fish can reach it. Same URL every time. Log in once on this machine first: devtunnel user login -g -d"
+  devtunnel_id:
+    type: str
+    default: "hermes-fish"
+    label: "Dev tunnel ID"
+    description: "Created on first start with anonymous access, then reused."
+  # --- Mid-call tools ----------------------------------------------------------------------
+  tool_token:
+    type: secret
+    env: FISH_TOOL_TOKEN
+    label: "Tool token"
+    description: "Fish tools must send this in the X-Tool-Token header. Any long random value."
+  fish_api_key:
+    type: secret
+    env: FISH_API_KEY
+    label: "Fish Audio API key"
+    description: "Used by the setup script that creates the Fish agents and tools. fish.audio > Agents > API keys."
+  owner_name:
+    type: str
+    default: "the owner"
+    label: "Your name"
+    description: "Used in the instructions Hermes gets, e.g. Alex."
+  allowed_callers:
+    type: str
+    default: ""
+    label: "Phone numbers allowed to ask Hermes"
+    description: "Comma-separated, e.g. +14155550132. Phone calls from other numbers can't use Ask Hermes. Blank = any caller (the tool token is still required)."
+  calendar_name:
+    type: str
+    default: "primary"
+    label: "Google Calendar to use"
+    description: "The only calendar the tools read and book on. Use a demo calendar when filming."
+  timezone:
+    type: str
+    default: "UTC"
+    label: "Your time zone"
+    description: "IANA name. Used for 'today' and relative dates like 'next Tuesday'."
+  hermes_profile:
+    type: str
+    default: ""
+    label: "Hermes profile that answers"
+    description: "Blank = default profile."
+  # --- Optional: after-call recap -----------------------------------------------------------
+  signing_secret:
+    type: secret
+    env: FISH_WEBHOOK_SECRET
+    label: "After-call recap: signing secret"
+    description: "Optional. Only for Fish's post-call webhook (a recap after each call). Put the same value in Fish > Agent > Webhooks > Post-call > Secret."
+  deliver_to:
+    type: str
+    choices: [telegram, discord, slack, whatsapp, signal, email, log]
+    default: log
+    label: "After-call recap: send to"
+    description: "Where Hermes sends the recap. 'log' keeps it in the gateway log only."
+  route_name:
+    type: str
+    default: fish-calls
+    label: "After-call recap: webhook name"
+    description: "The post-call URL is https://<your tunnel>/webhooks/<this name>."
+  summary_only:
+    type: bool
+    default: true
+    label: "After-call recap: only once the summary is ready"
+    description: "Fish sends two webhooks per call; on = Hermes runs only on call.analyzed (summary + transcript)."
+  chat_id:
+    type: str
+    default: ""
+    label: "After-call recap: chat ID"
+    description: "Leave blank to use this profile's home channel for that app."
+  prompt:
+    type: str
+    default: "My AI assistant just finished a call.\nSummary: {analysis.summary}\nSend me a short recap and anything I need to do next."
+    label: "After-call recap: what Hermes should do"
+    description: "{analysis.summary} is Fish's call summary; other payload fields such as {session.duration_seconds} work too."

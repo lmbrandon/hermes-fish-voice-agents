@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Voice OS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Login -->
+  <section id="login" class="login hidden">
+    <form id="login-form" class="login-card">
+      <div class="logo-orb"></div>
+      <h1>Voice OS</h1>
+      <p class="muted">Private demo. Enter the password.</p>
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" autofocus>
+      <button type="submit">Unlock</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </section>
+
+  <!-- Desktop -->
+  <main id="desktop" class="desktop hidden">
+    <header class="topbar">
+      <div class="brand"><span class="dot"></span> Voice OS <span class="muted">· powered by Fish Audio Live 3 + Hermes Agent</span></div>
+      <div class="topbar-right">
+        <span id="clock" class="muted"></span>
+        <button id="logout" class="ghost">Lock</button>
+      </div>
+    </header>
+
+    <nav class="dock" id="dock">
+      <button data-app="home" class="active" title="Home"><span>⌂</span>Home</button>
+      <button data-app="marketing" title="Marketing"><span>◆</span>Marketing</button>
+      <button data-app="calendar" title="Calendar"><span>▦</span>Calendar</button>
+      <button data-app="hermes" title="Hermes"><span>☤</span>Hermes</button>
+    </nav>
+
+    <section class="stage">
+      <div class="app" id="app-home">
+        <h2>Good to see you, <span class="owner">there</span>.</h2>
+        <p class="muted big">Don't click. Just talk. Try:</p>
+        <ul class="tries">
+          <li>"Take me to marketing."</li>
+          <li>"What's my avatar?"</li>
+          <li>"What does my calendar look like next week?"</li>
+          <li>"Ask Hermes what I worked on yesterday."</li>
+          <li>"Put a call with Sarah on my calendar Thursday at 2."</li>
+        </ul>
+      </div>
+
+      <div class="app hidden" id="app-marketing">
+        <h2>Marketing</h2>
+        <div class="doc-grid" id="doc-grid"></div>
+        <article class="doc hidden" id="doc-view">
+          <div class="doc-head"><span id="doc-title"></span><button class="ghost" id="doc-close">Close</button></div>
+          <div class="doc-body" id="doc-body"></div>
+        </article>
+      </div>
+
+      <div class="app hidden" id="app-calendar">
+        <h2>Calendar <span class="muted" id="cal-range"></span></h2>
+        <div id="cal-status" class="status muted">Ask about your calendar and Hermes will pull it up.</div>
+        <div class="week" id="cal-week"></div>
+      </div>
+
+      <div class="app hidden" id="app-hermes">
+        <h2>Hermes <span class="muted">your agent, doing real work</span></h2>
+        <div id="hermes-feed" class="feed"></div>
+      </div>
+    </section>
+
+    <aside class="voice">
+      <div class="orb-wrap">
+        <canvas id="orb" width="240" height="240"></canvas>
+        <div id="mode" class="mode muted">offline</div>
+      </div>
+      <div class="settings">
+        <label>Voice <select id="voice-select"></select></label>
+        <label>Microphone <select id="mic-select"><option value="">System default</option></select></label>
+        <label>Speaker <select id="spk-select"><option value="">System default</option></select></label>
+        <p class="hint muted">Sounds like a phone call? Bluetooth headsets switch to low-quality "headset mode" while their mic is on. Pick a different microphone here and keep the headset as the speaker.</p>
+      </div>
+      <button id="talk" class="talk">Start talking</button>
+      <div class="panel-title">Conversation</div>
+      <div id="transcript" class="transcript"></div>
+      <div class="panel-title">Under the hood <span class="muted">(live tool calls)</span></div>
+      <div id="tools" class="tools"></div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
